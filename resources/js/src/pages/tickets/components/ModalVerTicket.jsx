@@ -151,55 +151,73 @@ const ModalVerTicket = ({ modal, setModal, ticketData }) => {
     // FUNCIONES PARA MANEJO DE ARCHIVOS
     // ============================================
 
+    // Función para determinar si una URL es una imagen
+    const isImageFile = (url) => {
+        if (!url) return false;
+        if (url.startsWith('data:image/')) return true;
+        const urlWithoutParams = url.split('?')[0];
+        const extension = urlWithoutParams.split('.').pop()?.toLowerCase();
+        return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(extension);
+    };
+
+    // Función para determinar si es un PDF
+    const isPdfFile = (url) => {
+        if (!url) return false;
+        if (url.startsWith('data:application/pdf')) return true;
+        const urlWithoutParams = url.split('?')[0];
+        const extension = urlWithoutParams.split('.').pop()?.toLowerCase();
+        return extension === 'pdf';
+    };
+
+    // Función para determinar si es un documento Word
+    const isWordFile = (url) => {
+        if (!url) return false;
+        if (url.startsWith('data:application/msword') || url.startsWith('data:application/vnd.openxmlformats-officedocument.wordprocessingml.document')) {
+            return true;
+        }
+        const urlWithoutParams = url.split('?')[0];
+        const extension = urlWithoutParams.split('.').pop()?.toLowerCase();
+        return extension === 'doc' || extension === 'docx';
+    };
+
     // Función para obtener el icono según el tipo de archivo
     const getFileIcon = (fileUrl) => {
         if (!fileUrl) return faFile;
-        
-        const extension = fileUrl.split('.').pop()?.toLowerCase();
-        
-        if (extension === 'pdf') return faFilePdf;
-        if (extension === 'doc' || extension === 'docx') return faFileWord;
-        if (extension === 'jpg' || extension === 'jpeg' || extension === 'png' || extension === 'gif') return faImage;
+        if (isImageFile(fileUrl)) return faImage;
+        if (isPdfFile(fileUrl)) return faFilePdf;
+        if (isWordFile(fileUrl)) return faFileWord;
         return faFile;
     };
 
     // Función para obtener el color del icono según el tipo de archivo
     const getFileIconColor = (fileUrl) => {
         if (!fileUrl) return 'text-gray-500';
-        
-        const extension = fileUrl.split('.').pop()?.toLowerCase();
-        
-        if (extension === 'pdf') return 'text-red-500';
-        if (extension === 'doc' || extension === 'docx') return 'text-blue-500';
-        if (extension === 'jpg' || extension === 'jpeg' || extension === 'png' || extension === 'gif') return 'text-green-500';
+        if (isImageFile(fileUrl)) return 'text-green-500';
+        if (isPdfFile(fileUrl)) return 'text-red-500';
+        if (isWordFile(fileUrl)) return 'text-blue-500';
         return 'text-gray-500';
     };
 
     // Función para obtener el texto del tipo de archivo
-    const getFileTypeText = (fileUrl) => {
-        if (!fileUrl) return 'Archivo';
-        
-        const extension = fileUrl.split('.').pop()?.toUpperCase();
-        
-        if (extension === 'PDF') return 'Documento PDF';
-        if (extension === 'DOC' || extension === 'DOCX') return 'Documento Word';
-        if (extension === 'JPG' || extension === 'JPEG') return 'Imagen JPG';
-        if (extension === 'PNG') return 'Imagen PNG';
-        if (extension === 'GIF') return 'Imagen GIF';
-        return `Archivo ${extension}`;
+    const getFileTypeText = (url) => {
+        if (!url) return 'Archivo';
+        if (isImageFile(url)) return 'Imagen';
+        if (isPdfFile(url)) return 'Documento PDF';
+        if (isWordFile(url)) return 'Documento Word';
+        return 'Archivo';
     };
 
     // Función para obtener el nombre del archivo desde la URL
-    const getFileName = (fileUrl) => {
-        if (!fileUrl) return 'archivo';
-        return fileUrl.split('/').pop() || 'archivo';
-    };
-
-    // Función para determinar si es una imagen
-    const isImageFile = (fileUrl) => {
-        if (!fileUrl) return false;
-        const extension = fileUrl.split('.').pop()?.toLowerCase();
-        return ['jpg', 'jpeg', 'png', 'gif'].includes(extension);
+    const getFileName = (url) => {
+        if (!url) return 'archivo';
+        if (url.startsWith('data:')) {
+            if (isImageFile(url)) return 'imagen.jpg';
+            if (isPdfFile(url)) return 'documento.pdf';
+            if (isWordFile(url)) return 'documento.docx';
+            return 'archivo';
+        }
+        const urlWithoutParams = url.split('?')[0];
+        return urlWithoutParams.split('/').pop() || 'archivo';
     };
 
     // Función para manejar la visualización del archivo
@@ -210,7 +228,6 @@ const ModalVerTicket = ({ modal, setModal, ticketData }) => {
             setModalFile(fileUrl);
             setModalFileType('image');
         } else {
-            // Para PDFs y documentos, abrir en nueva pestaña
             window.open(fileUrl, '_blank');
         }
     };

@@ -125,56 +125,64 @@ const EditarTicket = () => {
     // Función para determinar si una URL es una imagen
     const isImageUrl = (url) => {
         if (!url) return false;
+        if (url.startsWith('data:image/')) return true;
         const urlWithoutParams = url.split('?')[0];
         const extension = urlWithoutParams.split('.').pop()?.toLowerCase();
         return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].includes(extension);
     };
 
+    const isPdfUrl = (url) => {
+        if (!url) return false;
+        if (url.startsWith('data:application/pdf')) return true;
+        const urlWithoutParams = url.split('?')[0];
+        const extension = urlWithoutParams.split('.').pop()?.toLowerCase();
+        return extension === 'pdf';
+    };
+
+    const isWordUrl = (url) => {
+        if (!url) return false;
+        if (url.startsWith('data:application/msword') || url.startsWith('data:application/vnd.openxmlformats-officedocument.wordprocessingml.document')) return true;
+        const urlWithoutParams = url.split('?')[0];
+        const extension = urlWithoutParams.split('.').pop()?.toLowerCase();
+        return extension === 'doc' || extension === 'docx';
+    };
+
     // Función para obtener el icono según el tipo de archivo (por URL)
     const getFileIconFromUrl = (url) => {
         if (!url) return faFile;
-        
         if (isImageUrl(url)) return faImage;
-        
-        const urlWithoutParams = url.split('?')[0];
-        const extension = urlWithoutParams.split('.').pop()?.toLowerCase();
-        
-        if (extension === 'pdf') return faFilePdf;
-        if (extension === 'doc' || extension === 'docx') return faFileWord;
+        if (isPdfUrl(url)) return faFilePdf;
+        if (isWordUrl(url)) return faFileWord;
         return faFile;
     };
 
     // Función para obtener el color del icono según el tipo de archivo (por URL)
     const getFileIconColorFromUrl = (url) => {
         if (!url) return 'text-gray-500';
-        
         if (isImageUrl(url)) return 'text-green-500';
-        
-        const urlWithoutParams = url.split('?')[0];
-        const extension = urlWithoutParams.split('.').pop()?.toLowerCase();
-        
-        if (extension === 'pdf') return 'text-red-500';
-        if (extension === 'doc' || extension === 'docx') return 'text-blue-500';
+        if (isPdfUrl(url)) return 'text-red-500';
+        if (isWordUrl(url)) return 'text-blue-500';
         return 'text-gray-500';
     };
 
     // Función para obtener el texto del tipo de archivo (por URL)
     const getFileTypeTextFromUrl = (url) => {
         if (!url) return 'Archivo';
-        
         if (isImageUrl(url)) return 'Imagen';
-        
-        const urlWithoutParams = url.split('?')[0];
-        const extension = urlWithoutParams.split('.').pop()?.toUpperCase();
-        
-        if (extension === 'PDF') return 'Documento PDF';
-        if (extension === 'DOC' || extension === 'DOCX') return 'Documento Word';
-        return `Archivo ${extension}`;
+        if (isPdfUrl(url)) return 'Documento PDF';
+        if (isWordUrl(url)) return 'Documento Word';
+        return 'Archivo';
     };
 
     // Función para obtener el nombre del archivo desde la URL
     const getFileNameFromUrl = (url) => {
         if (!url) return 'archivo';
+        if (url.startsWith('data:')) {
+            if (isImageUrl(url)) return 'imagen.jpg';
+            if (isPdfUrl(url)) return 'documento.pdf';
+            if (isWordUrl(url)) return 'documento.docx';
+            return 'archivo';
+        }
         const urlWithoutParams = url.split('?')[0];
         return urlWithoutParams.split('/').pop() || 'archivo';
     };
