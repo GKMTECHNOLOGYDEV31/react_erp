@@ -4,7 +4,7 @@ import { faTimes, faSave, faSpinner, faLaptop } from '@fortawesome/free-solid-sv
 import axios from 'axios';
 import toastr from 'toastr';
 
-const ModalModelo = ({ modal, setModal, onModeloCreado, categorias, marcas }) => {
+const ModalModelo = ({ modal, setModal, onModeloCreado, categorias, marcas, categoriaSeleccionada }) => {
     const [formData, setFormData] = useState({
         nombre: '',
         idMarca: '',
@@ -13,6 +13,16 @@ const ModalModelo = ({ modal, setModal, onModeloCreado, categorias, marcas }) =>
     });
     const [loading, setLoading] = useState(false);
     const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+
+    useEffect(() => {
+        if (modal) {
+            setFormData(prev => ({
+                ...prev,
+                idCategoria: categoriaSeleccionada ? String(categoriaSeleccionada) : prev.idCategoria,
+                nombre: ''
+            }));
+        }
+    }, [modal, categoriaSeleccionada]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -25,7 +35,8 @@ const ModalModelo = ({ modal, setModal, onModeloCreado, categorias, marcas }) =>
     const handleSubmit = async (e) => {
         e.preventDefault();
         
-        if (!formData.nombre.trim()) {
+        const nombreLimpio = formData.nombre.trim();
+        if (!nombreLimpio) {
             toastr.error('El nombre del modelo es requerido');
             return;
         }
@@ -40,9 +51,12 @@ const ModalModelo = ({ modal, setModal, onModeloCreado, categorias, marcas }) =>
 
         setLoading(true);
         try {
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('token') || localStorage.getItem('user_token');
             const response = await axios.post(`${API_URL}/modelos`, 
-                formData,
+                {
+                    ...formData,
+                    nombre: nombreLimpio
+                },
                 {
                     headers: {
                         'Authorization': token ? `Bearer ${token}` : '',
@@ -66,8 +80,10 @@ const ModalModelo = ({ modal, setModal, onModeloCreado, categorias, marcas }) =>
             console.error('Error al crear modelo:', error);
             if (error.response?.data?.errors) {
                 Object.values(error.response.data.errors).forEach(err => {
-                    toastr.error(err[0]);
+                    toastr.error(Array.isArray(err) ? err[0] : err);
                 });
+            } else if (error.response?.data?.message) {
+                toastr.error(error.response.data.message);
             } else {
                 toastr.error('Error al crear el modelo');
             }
