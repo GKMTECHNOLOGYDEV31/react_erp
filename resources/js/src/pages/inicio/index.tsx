@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { login as loginService } from '../../services/authService';
+import { accesoCliente, guardarConsulta } from '../../services/consultaService';
 
 // Configuración global de toastr
 toastr.options = {
@@ -26,7 +27,10 @@ const ROLES = {
 const InicioPage: React.FC = () => {
   const [documento, setDocumento] = useState('');
   const [clave, setClave] = useState('');
-  const [error, setError] = useState('');
+  const [numeroOT, setNumeroOT] = useState('');
+  const [modoConsulta, setModoConsulta] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loadingConsulta, setLoadingConsulta] = useState(false);
   const navigate = useNavigate();
   const [captchaChecked, setCaptchaChecked] = useState(false);
 
@@ -87,6 +91,33 @@ const InicioPage: React.FC = () => {
     }
   };
 
+  // Consulta de solo lectura: DNI/RUC + N° de OT
+  const handleConsulta = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!documento.trim() || !numeroOT.trim()) {
+      toastr.error('Ingresa tu DNI/RUC y el número de OT', 'Campos requeridos');
+      return;
+    }
+
+    setLoadingConsulta(true);
+    try {
+      const { data } = await accesoCliente(documento.trim(), numeroOT.trim());
+      if (!data.success) {
+        toastr.error(data.message || 'No se pudo validar', 'Error');
+        return;
+      }
+      guardarConsulta(data);
+      toastr.success(`Consulta válida por ${data.expira_en_minutos} minutos`, 'Bienvenido');
+      navigate('/consulta/resultado', { replace: true });
+    } catch (error: any) {
+      const msg = error.response?.data?.message || 'No se pudo conectar con el servidor';
+      toastr.error(msg, 'Error');
+    } finally {
+      setLoadingConsulta(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#D11D1D] via-[#B01818] to-[#8B1212] relative">
       {/* Sombras ambientales */}
@@ -137,61 +168,157 @@ const InicioPage: React.FC = () => {
             <div className="w-full max-w-md">
               {/* Formulario con sombras mejoradas */}
               <div className="bg-white/95 backdrop-blur-sm rounded-xl shadow-3xl overflow-hidden border border-white/20">
-                {/* Cabecera del formulario */}
-                <div className="pt-8 pb-2 flex justify-center items-center gap-3 bg-gradient-to-b from-white to-gray-50/50">
-                  <div className="bg-gradient-to-br from-gray-100 to-gray-200 rounded-full p-4 shadow-inner">
-                    <img
-                      src="/assets/images/usuarios.png"
-                      alt="Usuarios GKM Technology"
-                      className="w-16 h-auto object-contain drop-shadow-md"
-                    />
-                  </div>
-                  <span
-                    className="text-3xl font-black text-[#D11D1D] tracking-wider"
-                    style={{
-                      fontFamily: "'Orbitron', 'Rajdhani', 'Arial Black', sans-serif",
-                    }}
+                {/* Cabecera del formulario: switch de acceso */}
+                <div className="pt-8 pb-3 flex flex-col items-center bg-gradient-to-b from-white to-gray-50/50">
+                  <div
+                    className="flex items-center gap-1 bg-gray-100 p-1 rounded-full shadow-inner"
+                    role="tablist"
+                    aria-label="Tipo de acceso"
                   >
-                    MI PORTAL
-                  </span>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={!modoConsulta}
+                      onClick={() => setModoConsulta(false)}
+                      className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-300 ${
+                        !modoConsulta
+                          ? 'bg-gradient-to-r from-[#D11D1D] to-[#9E1515] text-white shadow-lg scale-105'
+                          : 'text-gray-500 hover:text-[#D11D1D]'
+                      }`}
+                    >
+                      Ingreso al portal
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={modoConsulta}
+                      onClick={() => setModoConsulta(true)}
+                      className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-300 ${
+                        modoConsulta
+                          ? 'bg-gradient-to-r from-[#D11D1D] to-[#9E1515] text-white shadow-lg scale-105'
+                          : 'text-gray-500 hover:text-[#D11D1D]'
+                      }`}
+                    >
+                      Consultar mi OT
+                    </button>
+                  </div>
+
+                  <p className="text-[11px] text-gray-400 mt-2 text-center px-6">
+                    {modoConsulta
+                      ? 'Consulta de solo lectura de tus órdenes de trabajo'
+                      : 'Acceso para personal y clientes registrados'}
+                  </p>
                 </div>
 
                 {/* Contenido del formulario */}
                 <div className="p-6 pt-2">
-                  <form className="space-y-4" onSubmit={handleSubmit}>
-                    {/* Documento de identidad */}
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1 drop-shadow-sm">
-                        Número de documento
-                      </label>
-                      <input
-                        type="text"
-                        value={documento}
-                        onChange={(e) => setDocumento(e.target.value)}
-                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition shadow-md hover:shadow-lg focus:shadow-lg"
-                        placeholder="Ingresa tu número de documento"
-                      />
-                    </div>
+                  <form className="space-y-4" onSubmit={modoConsulta ? handleConsulta : handleSubmit}>
+                    {modoConsulta ? (
+                      <div key="consulta" className="consulta-switch-anim space-y-4">
+                        {/* DNI o RUC */}
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1 drop-shadow-sm">
+                            DNI o RUC
+                          </label>
+                          <input
+                            type="text"
+                            value={documento}
+                            onChange={(e) => setDocumento(e.target.value)}
+                            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition shadow-md hover:shadow-lg focus:shadow-lg"
+                            placeholder="Ej. 12345678 o 20999999991"
+                          />
+                        </div>
 
-                    {/* Contraseña */}
-                    <div>
-                      <label
-                        htmlFor="password"
-                        className="block text-sm font-medium text-gray-700 mb-1 drop-shadow-sm"
-                      >
-                        Contraseña
-                      </label>
-                      <input
-                        type="password"
-                        id="password"
-                        value={clave}
-                        onChange={(e) => setClave(e.target.value)}
-                        className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition shadow-md hover:shadow-lg focus:shadow-lg"
-                        placeholder="Ingresa tu contraseña"
-                      />
-                    </div>
+                        {/* Número de OT */}
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1 drop-shadow-sm">
+                            Número de OT
+                          </label>
+                          <input
+                            type="text"
+                            value={numeroOT}
+                            onChange={(e) => setNumeroOT(e.target.value)}
+                            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition shadow-md hover:shadow-lg focus:shadow-lg"
+                            placeholder="Ej. PE120520260004-01"
+                          />
+                        </div>
 
-                    {/* reCAPTCHA con sombras */}
+                        {/* Pautas para entender el tipo de cliente */}
+                        <div className="rounded-lg border border-gray-200 bg-gradient-to-br from-gray-50 to-white p-4 text-xs text-gray-600 space-y-2 shadow-md">
+                          <p className="font-bold text-[#D11D1D]">¿Cómo identificar tu acceso?</p>
+                          <ul className="list-disc pl-4 space-y-1">
+                            <li>
+                              <strong>DNI (8 dígitos)</strong> – Persona natural: verás el listado de tus OT.
+                            </li>
+                            <li>
+                              <strong>RUC (11 dígitos)</strong> – Empresa o cliente general: verás un resumen y el
+                              listado de OTs de tu empresa/sedes.
+                            </li>
+                          </ul>
+                          <p className="text-gray-500">
+                            Ingresa tu documento y el N° de OT para validar. Consulta de solo lectura: puedes ver el
+                            informe PDF, sin editar.
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div key="portal" className="consulta-switch-anim space-y-4">
+                        {/* Documento de identidad */}
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1 drop-shadow-sm">
+                            Número de documento
+                          </label>
+                          <input
+                            type="text"
+                            value={documento}
+                            onChange={(e) => setDocumento(e.target.value)}
+                            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition shadow-md hover:shadow-lg focus:shadow-lg"
+                            placeholder="Ingresa tu número de documento"
+                          />
+                        </div>
+
+                        {/* Contraseña con botón para ver/ocultar */}
+                        <div>
+                          <label
+                            htmlFor="password"
+                            className="block text-sm font-medium text-gray-700 mb-1 drop-shadow-sm"
+                          >
+                            Contraseña
+                          </label>
+                          <div className="relative">
+                            <input
+                              type={showPassword ? 'text' : 'password'}
+                              id="password"
+                              value={clave}
+                              onChange={(e) => setClave(e.target.value)}
+                              className="w-full px-4 pr-12 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition shadow-md hover:shadow-lg focus:shadow-lg"
+                              placeholder="Ingresa tu contraseña"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword((v) => !v)}
+                              aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                              title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                              className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-[#D11D1D] transition-colors"
+                            >
+                              {showPassword ? (
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                </svg>
+                              ) : (
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* reCAPTCHA solo en modo portal */}
+                    {!modoConsulta && (
                     <div className="border border-gray-200 rounded-lg p-4 bg-gradient-to-br from-gray-50 to-white shadow-md hover:shadow-lg transition-shadow duration-300">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
@@ -227,13 +354,15 @@ const InicioPage: React.FC = () => {
                         </span>
                       </div>
                     </div>
+                    )}
 
-                    {/* Botón Iniciar sesión con sombra más pronunciada */}
+                    {/* Botón Iniciar sesión / Consultar mis OT con sombra más pronunciada */}
                     <button
                       type="submit"
-                      className="w-full bg-gradient-to-r from-[#D11D1D] to-[#9E1515] hover:from-[#9E1515] hover:to-[#D11D1D] text-white font-semibold py-2.5 px-4 rounded-lg transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#D11D1D] focus:ring-offset-2 shadow-xl hover:shadow-2xl"
+                      disabled={loadingConsulta}
+                      className="w-full bg-gradient-to-r from-[#D11D1D] to-[#9E1515] hover:from-[#9E1515] hover:to-[#D11D1D] text-white font-semibold py-2.5 px-4 rounded-lg transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#D11D1D] focus:ring-offset-2 shadow-xl hover:shadow-2xl disabled:opacity-60"
                     >
-                      Iniciar sesión
+                      {modoConsulta ? (loadingConsulta ? 'Validando...' : 'Consultar mis OT') : 'Iniciar sesión'}
                     </button>
 
                     {/* Iconos de redes sociales con sombras */}

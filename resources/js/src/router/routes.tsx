@@ -107,6 +107,7 @@ const ListaTickets = lazy(() => import('../pages/tickets/index'));  // index.jsx
 const CrearTicket = lazy(() => import('../pages/tickets/CrearTicket'));
 const EditarTicket = lazy(() => import('../pages/tickets/EditarTicket'));
 const ConsultarTicket = lazy(() => import('../pages/tickets/ConsultarTicket'));
+const ResultadoConsulta = lazy(() => import('../pages/consulta/Resultado'));
 
 const routes = [
     // dashboard
@@ -565,6 +566,12 @@ path: '/analytics',
     {
         path: '/about',
         element: <ProtectedRoute><About /></ProtectedRoute>,
+        layout: 'blank',
+    },
+    // Consulta de solo lectura por DNI/RUC + N° de OT (sin ruta de acceso; se entra desde el login)
+    {
+        path: '/consulta/resultado',
+        element: <ResultadoConsulta />,
         layout: 'blank',
     },
     {

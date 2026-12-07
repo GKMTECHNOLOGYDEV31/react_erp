@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\login\AuthController;
+use App\Http\Controllers\consulta\ClienteConsultaController;
 use App\Http\Controllers\ticket\TicketClienteGeneralController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ModeloController;
@@ -22,6 +23,13 @@ use App\Http\Controllers\dashboard\AnalyticsController;
 */
 
 Route::post('/login', [AuthController::class, 'login']);
+
+// Consulta de solo lectura por DNI/RUC + número de OT (sin sesión de usuario)
+Route::prefix('consulta-cliente')->group(function () {
+    Route::post('/acceso', [ClienteConsultaController::class, 'acceso'])->middleware('throttle:10,1');
+    Route::get('/resumen', [ClienteConsultaController::class, 'resumen']);
+    Route::get('/ots', [ClienteConsultaController::class, 'ots']);
+});
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();

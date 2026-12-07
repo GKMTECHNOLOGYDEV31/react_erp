@@ -31,4 +31,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // ERP principal (erpgkm): sirve los PDF de las órdenes de trabajo.
+    'erp' => [
+        'url' => env('ERP_URL', 'http://127.0.0.1:8000'),
+    ],
+
 ];
