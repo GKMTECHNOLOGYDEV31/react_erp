@@ -59,6 +59,7 @@ const ResultadoConsulta: React.FC = () => {
                     (ot) => ((ot as any).numeroTicket || (ot as any).numeroOT || '').trim().toLowerCase() === ticketConsultado
                 );
                 if (otConsultada?.tieneVisitas && otConsultada.pdf_url) {
+                    window.open(otConsultada.pdf_url, '_blank', 'noopener,noreferrer');
                     setModalInforme({
                         url: otConsultada.pdf_url,
                         titulo: `Informe ${otConsultada.numeroTicket}`,
@@ -132,12 +133,9 @@ const ResultadoConsulta: React.FC = () => {
             {/* Modal informe (primera instancia al ingresar) */}
             {modalInforme && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-                    <div className="bg-white w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+                    <div className="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
                         <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-gray-50">
-                            <div>
-                                <h3 className="text-base font-semibold text-gray-800">{modalInforme.titulo}</h3>
-                                <p className="text-xs text-gray-500">Cerrá este informe para ver el listado de tickets asociados.</p>
-                            </div>
+                            <h3 className="text-base font-semibold text-gray-800">{modalInforme.titulo}</h3>
                             <button
                                 type="button"
                                 onClick={() => setModalInforme(null)}
@@ -149,12 +147,22 @@ const ResultadoConsulta: React.FC = () => {
                                 </svg>
                             </button>
                         </div>
-                        <div className="flex-1 bg-gray-100">
-                            <iframe
-                                src={modalInforme.url}
-                                title={modalInforme.titulo}
-                                className="w-full h-full border-0"
-                            />
+                        <div className="p-6 text-center">
+                            <span className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#D11D1D]/10 text-[#D11D1D] mb-4">
+                                <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                </svg>
+                            </span>
+                            <p className="text-sm text-gray-600 mb-5">
+                                Se abrió el informe en una pestaña nueva. Cerrá este modal para ver el listado de tickets asociados.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => window.open(modalInforme.url, '_blank', 'noopener,noreferrer')}
+                                className="inline-flex items-center gap-2 bg-[#D11D1D] hover:bg-[#9E1515] text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm transition"
+                            >
+                                Ver informe PDF
+                            </button>
                         </div>
                     </div>
                 </div>

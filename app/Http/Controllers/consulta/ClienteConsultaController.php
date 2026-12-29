@@ -73,7 +73,7 @@ class ClienteConsultaController extends Controller
             ->all();
 
         $ticket = DB::table('tickets')
-            ->where('numero_ticket', $numeroOt)
+            ->where('numero_ticket', $numeroTicket)
             ->first();
 
         $pertenece = $ticket && (

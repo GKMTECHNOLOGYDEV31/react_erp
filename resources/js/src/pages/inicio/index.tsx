@@ -237,7 +237,7 @@ const InicioPage: React.FC = () => {
                           <input
                             type="text"
                             value={numeroTicket}
-                            onChange={(e) => setNumeroOT(e.target.value)}
+                            onChange={(e) => setNumeroTicket(e.target.value)}
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition shadow-md hover:shadow-lg focus:shadow-lg"
                             placeholder="Ej. PE120520260004-01"
                           />
