@@ -121,7 +121,7 @@ const InicioPage: React.FC = () => {
   return (
     <div
       className="min-h-screen flex flex-col relative bg-white bg-no-repeat bg-center"
-      style={{ backgroundImage: "url('/assets/images/PORTADA-WEB.webp')", backgroundSize: '100% 100%' }}
+      style={{ backgroundImage: "url('/assets/images/PORTADA-WEB%202.webp')", backgroundSize: '100% 100%' }}
     >
       {/* Sombra suave sobre el fondo */}
       <div className="absolute inset-0 bg-black/30 pointer-events-none" />
