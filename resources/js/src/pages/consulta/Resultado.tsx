@@ -23,6 +23,7 @@ const ResultadoConsulta: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [busqueda, setBusqueda] = useState('');
     const [pagina, setPagina] = useState(1);
+    const [modalInforme, setModalInforme] = useState<{ url: string; titulo: string } | null>(null);
 
     // Retroceder = cerrar la consulta y volver al login (hay que volver a validar)
     useEffect(() => {
@@ -49,12 +50,27 @@ const ResultadoConsulta: React.FC = () => {
         Promise.all([getResumen(data.token), getOts(data.token)])
             .then(([r, o]) => {
                 setResumen(r.data.data);
-                setOts(o.data.data);
+                const lista = o.data.data || [];
+                setOts(lista);
+
+                // Al ingresar, abrir primero el informe del ticket consultado
+                const ticketConsultado = ((data as any).numeroTicket || (data as any).numeroOT || '').trim().toLowerCase();
+                const otConsultada = lista.find(
+                    (ot) => ((ot as any).numeroTicket || (ot as any).numeroOT || '').trim().toLowerCase() === ticketConsultado
+                );
+                if (otConsultada?.tieneVisitas && otConsultada.pdf_url) {
+                    setModalInforme({
+                        url: otConsultada.pdf_url,
+                        titulo: `Informe ${otConsultada.numeroTicket}`,
+                    });
+                } else if (otConsultada && !otConsultada.tieneVisitas) {
+                    toastr.info('El ticket consultado aún no tiene informe disponible.', 'Sin informe');
+                }
             })
             .catch((error: any) => {
                 if (error.response?.status === 401) {
                     limpiarConsulta();
-                    toastr.error('La consulta expiró. Vuelve a validar tu documento y OT.', 'Sesión expirada');
+                    toastr.error('La consulta expiró. Vuelve a validar tu documento y Ticket.', 'Sesión expirada');
                     navigate('/', { replace: true });
                     return;
                 }
@@ -71,7 +87,7 @@ const ResultadoConsulta: React.FC = () => {
         const q = busqueda.trim().toLowerCase();
         if (!q) return ots;
         return ots.filter((ot) =>
-            [ot.numeroOT, ot.tipo, ot.servicio, ot.estado, ot.serie, ot.falla]
+            [ot.numeroTicket, ot.tipo, ot.servicio, ot.estado, ot.serie, ot.falla]
                 .some((valor) => (valor || '').toLowerCase().includes(q))
         );
     }, [ots, busqueda]);
@@ -104,7 +120,7 @@ const ResultadoConsulta: React.FC = () => {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-gray-50 to-gray-200">
                 <div className="w-10 h-10 border-4 border-[#D11D1D]/20 border-t-[#D11D1D] rounded-full animate-spin" />
-                <p className="mt-4 text-sm text-gray-600">Cargando tus órdenes de trabajo...</p>
+                <p className="mt-4 text-sm text-gray-600">Cargando tus Tickets...</p>
             </div>
         );
     }
@@ -113,6 +129,37 @@ const ResultadoConsulta: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 py-8 px-4">
+            {/* Modal informe (primera instancia al ingresar) */}
+            {modalInforme && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+                    <div className="bg-white w-full max-w-6xl h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col">
+                        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-gray-50">
+                            <div>
+                                <h3 className="text-base font-semibold text-gray-800">{modalInforme.titulo}</h3>
+                                <p className="text-xs text-gray-500">Cerrá este informe para ver el listado de tickets asociados.</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setModalInforme(null)}
+                                aria-label="Cerrar informe"
+                                className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-200 transition"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div className="flex-1 bg-gray-100">
+                            <iframe
+                                src={modalInforme.url}
+                                title={modalInforme.titulo}
+                                className="w-full h-full border-0"
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="max-w-6xl mx-auto">
                 {/* Cabecera */}
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -123,12 +170,12 @@ const ResultadoConsulta: React.FC = () => {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
                             </span>
-                            <h1 className="text-2xl font-bold text-gray-800">Mis órdenes de trabajo</h1>
+                            <h1 className="text-2xl font-bold text-gray-800">Mis Tickets</h1>
                         </div>
                         <p className="text-sm text-gray-500 mt-2">
                             Documento: <strong className="text-gray-700">{consulta?.documento}</strong>
                             <span className="mx-2 text-gray-300">|</span>
-                            Validado con OT <strong className="text-gray-700">{consulta?.numeroOT}</strong>
+                            Validado con Ticket <strong className="text-gray-700">{(consulta as any)?.numeroTicket || (consulta as any)?.numeroOT}</strong>
                             <span className="mx-2 text-gray-300">|</span>
                             <span className="uppercase font-semibold text-[#D11D1D]">{consulta?.tipo}</span>
                         </p>
@@ -145,7 +192,7 @@ const ResultadoConsulta: React.FC = () => {
                 {/* Mini dashboard (solo RUC) */}
                 {esRuc && resumen && (
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                        <Card titulo="Total OT" valor={resumen.total} color="text-gray-800" bg="bg-gray-100" />
+                        <Card titulo="Total Tickets" valor={resumen.total} color="text-gray-800" bg="bg-gray-100" />
                         <Card titulo="En proceso" valor={resumen.enProceso} color="text-blue-600" bg="bg-blue-50" />
                         <Card titulo="Cerradas" valor={resumen.cerradas} color="text-emerald-600" bg="bg-emerald-50" />
                         <Card titulo="Últimos 30 días" valor={resumen.ultimos30} color="text-violet-600" bg="bg-violet-50" />
@@ -156,7 +203,7 @@ const ResultadoConsulta: React.FC = () => {
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 className="font-semibold text-gray-800">Listado de OT</h2>
+                            <h2 className="font-semibold text-gray-800">Listado de Tickets</h2>
                             <p className="text-xs text-gray-500 mt-0.5">
                                 Mostrando <strong>{desde}–{hasta}</strong> de{' '}
                                 <strong>{filtrados.length}</strong>
@@ -176,7 +223,7 @@ const ResultadoConsulta: React.FC = () => {
                             <input
                                 value={busqueda}
                                 onChange={(e) => setBusqueda(e.target.value)}
-                                placeholder="Buscar por N° OT, servicio, estado, serie o falla"
+                                placeholder="Buscar por N° Ticket, servicio, estado, serie o falla"
                                 className="w-full pl-9 pr-9 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition"
                             />
                             {busqueda && (
@@ -202,7 +249,7 @@ const ResultadoConsulta: React.FC = () => {
                                 </svg>
                             </span>
                             <p className="mt-3 text-sm font-medium text-gray-700">
-                                {ots.length === 0 ? 'No tienes órdenes de trabajo registradas' : 'No hay OTs que coincidan con la búsqueda'}
+                                {ots.length === 0 ? 'No tienes Tickets registrados' : 'No hay Tickets que coincidan con la búsqueda'}
                             </p>
                             {ots.length > 0 && (
                                 <button onClick={() => setBusqueda('')} className="mt-2 text-xs font-semibold text-[#D11D1D] hover:underline">
@@ -215,7 +262,7 @@ const ResultadoConsulta: React.FC = () => {
                             <table className="min-w-full text-sm">
                                 <thead className="bg-gray-50/80 text-gray-600 uppercase text-[11px] tracking-wide">
                                     <tr>
-                                        <th className="px-4 py-3 text-center">N° OT</th>
+                                        <th className="px-4 py-3 text-center">N° Ticket</th>
                                         <th className="px-4 py-3 text-center">Fecha</th>
                                         <th className="px-4 py-3 text-center">Tipo</th>
                                         <th className="px-4 py-3 text-center">Servicio</th>
@@ -227,7 +274,7 @@ const ResultadoConsulta: React.FC = () => {
                                 <tbody className="divide-y divide-gray-100">
                                     {visibles.map((ot) => (
                                         <tr key={ot.id} className="hover:bg-gray-50/70 transition-colors">
-                                            <td className="px-4 py-3 text-center font-semibold text-gray-800">{ot.numeroOT}</td>
+                                            <td className="px-4 py-3 text-center font-semibold text-gray-800">{ot.numeroTicket}</td>
                                             <td className="px-4 py-3 text-center text-gray-600 whitespace-nowrap">{ot.fecha}</td>
                                             <td className="px-4 py-3 text-center">
                                                 <span className={`text-xs font-semibold px-2 py-1 rounded ${ot.tipo === 'SMART TV' ? 'bg-indigo-50 text-indigo-700' : 'bg-sky-50 text-sky-700'}`}>
@@ -257,7 +304,7 @@ const ResultadoConsulta: React.FC = () => {
                                                 ) : (
                                                     <button
                                                         disabled
-                                                        title="El técnico aún no registra visitas para esta OT"
+                                                        title="El técnico aún no registra visitas para este Ticket"
                                                         className="inline-flex items-center gap-1.5 bg-gray-100 text-gray-400 text-xs font-semibold px-3 py-2 rounded-lg cursor-not-allowed"
                                                     >
                                                         Sin informe aún
@@ -323,7 +370,7 @@ const ResultadoConsulta: React.FC = () => {
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
-                        Cambiar documento / OT
+                        Cambiar documento / Ticket
                     </button>
                     <p className="text-[11px] text-gray-400 mt-2">Al retroceder o salir, se cierra la consulta y debes validar nuevamente.</p>
                 </div>

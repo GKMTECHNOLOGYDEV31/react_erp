@@ -29,11 +29,12 @@ class ClienteConsultaController extends Controller
     {
         $validated = $request->validate([
             'documento' => 'required|string|max:30',
-            'numeroOT' => 'required|string|max:60',
+            'numeroTicket' => 'required_without:numeroOT|string|max:60',
+            'numeroOT' => 'required_without:numeroTicket|string|max:60',
         ]);
 
         $documento = preg_replace('/\D/', '', $validated['documento']);
-        $numeroOt = trim($validated['numeroOT']);
+        $numeroTicket = trim($validated['numeroTicket'] ?? $validated['numeroOT']);
 
         if (!in_array(strlen($documento), [8, 11], true)) {
             return response()->json([
@@ -104,7 +105,8 @@ class ClienteConsultaController extends Controller
             'token' => $token,
             'tipo' => $tipo,
             'documento' => $documento,
-            'numeroOT' => $numeroOt,
+            'numeroTicket' => $numeroTicket,
+            'numeroOT' => $numeroTicket,
             'expira_en_minutos' => self::TTL_MINUTOS,
         ]);
     }
@@ -203,7 +205,7 @@ class ClienteConsultaController extends Controller
 
             return [
                 'id' => (int) $row->idTickets,
-                'numeroOT' => $row->numero_ticket,
+                'numeroTicket' => $row->numero_ticket,
                 'fecha' => $row->fecha_creacion ? Carbon::parse($row->fecha_creacion)->format('d/m/Y H:i') : null,
                 'tipo' => (int) $row->idTipotickets === 1 ? 'SMART TV' : 'HELPDESK',
                 'servicio' => $this->nombreServicio($row),

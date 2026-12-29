@@ -5,7 +5,7 @@ export interface ConsultaAccesoResponse {
     token: string;
     tipo: 'DNI' | 'RUC';
     documento: string;
-    numeroOT: string;
+    numeroTicket: string;
     expira_en_minutos: number;
     message?: string;
 }
@@ -22,7 +22,7 @@ export interface ConsultaResumen {
 
 export interface ConsultaOt {
     id: number;
-    numeroOT: string;
+    numeroTicket: string;
     fecha: string | null;
     tipo: string;
     servicio: string;
@@ -41,8 +41,8 @@ const DATA_KEY = 'consulta_data';
 
 const headers = (token: string) => ({ 'X-Consulta-Token': token });
 
-export const accesoCliente = (documento: string, numeroOT: string) =>
-    api.post<ConsultaAccesoResponse>('/consulta-cliente/acceso', { documento, numeroOT });
+export const accesoCliente = (documento: string, numeroTicket: string) =>
+    api.post<ConsultaAccesoResponse>('/consulta-cliente/acceso', { documento, numeroTicket });
 
 export const getResumen = (token: string) =>
     api.get<{ success: boolean; data: ConsultaResumen }>('/consulta-cliente/resumen', { headers: headers(token) });

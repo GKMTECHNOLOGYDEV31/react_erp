@@ -568,7 +568,7 @@ path: '/analytics',
         element: <ProtectedRoute><About /></ProtectedRoute>,
         layout: 'blank',
     },
-    // Consulta de solo lectura por DNI/RUC + N° de OT (sin ruta de acceso; se entra desde el login)
+    // Consulta de solo lectura por DN° de Ticket (sin ruta de acceso; se entra desde el login)
     {
         path: '/consulta/resultado',
         element: <ResultadoConsulta />,

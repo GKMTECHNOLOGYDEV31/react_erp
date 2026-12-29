@@ -1,5 +1,9 @@
 <?php
 
+// PHP 8.4: suprime deprecations de vendor (no rompen la app, pero ensucian la salida)
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+ini_set('display_errors', '0');
+
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 

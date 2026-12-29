@@ -27,7 +27,7 @@ const ROLES = {
 const InicioPage: React.FC = () => {
   const [documento, setDocumento] = useState('');
   const [clave, setClave] = useState('');
-  const [numeroOT, setNumeroOT] = useState('');
+  const [numeroTicket, setNumeroTicket] = useState('');
   const [modoConsulta, setModoConsulta] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loadingConsulta, setLoadingConsulta] = useState(false);
@@ -91,18 +91,18 @@ const InicioPage: React.FC = () => {
     }
   };
 
-  // Consulta de solo lectura: DNI/RUC + N° de OT
+  // Consulta de solo lectura: DNI/RUC + N° de Ticket
   const handleConsulta = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!documento.trim() || !numeroOT.trim()) {
-      toastr.error('Ingresa tu DNI/RUC y el número de OT', 'Campos requeridos');
+    if (!documento.trim() || !numeroTicket.trim()) {
+      toastr.error('Ingresa tu DNI/RUC y el número de Ticket', 'Campos requeridos');
       return;
     }
 
     setLoadingConsulta(true);
     try {
-      const { data } = await accesoCliente(documento.trim(), numeroOT.trim());
+      const { data } = await accesoCliente(documento.trim(), numeroTicket.trim());
       if (!data.success) {
         toastr.error(data.message || 'No se pudo validar', 'Error');
         return;
@@ -199,13 +199,13 @@ const InicioPage: React.FC = () => {
                           : 'text-gray-500 hover:text-[#D11D1D]'
                       }`}
                     >
-                      Consultar mi OT
+                      Consultar mi Ticket
                     </button>
                   </div>
 
                   <p className="text-[11px] text-gray-400 mt-2 text-center px-6">
                     {modoConsulta
-                      ? 'Consulta de solo lectura de tus órdenes de trabajo'
+                      ? 'Consulta de solo lectura de tus Tickets'
                       : 'Acceso para personal y clientes registrados'}
                   </p>
                 </div>
@@ -229,14 +229,14 @@ const InicioPage: React.FC = () => {
                           />
                         </div>
 
-                        {/* Número de OT */}
+                        {/* Número de Ticket */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1 drop-shadow-sm">
-                            Número de OT
+                            Número de Ticket
                           </label>
                           <input
                             type="text"
-                            value={numeroOT}
+                            value={numeroTicket}
                             onChange={(e) => setNumeroOT(e.target.value)}
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#D11D1D] focus:border-[#D11D1D] outline-none transition shadow-md hover:shadow-lg focus:shadow-lg"
                             placeholder="Ej. PE120520260004-01"
@@ -248,15 +248,15 @@ const InicioPage: React.FC = () => {
                           <p className="font-bold text-[#D11D1D]">¿Cómo identificar tu acceso?</p>
                           <ul className="list-disc pl-4 space-y-1">
                             <li>
-                              <strong>DNI (8 dígitos)</strong> – Persona natural: verás el listado de tus OT.
+                              <strong>DNI (8 dígitos)</strong> – Persona natural: verás el listado de tus Tickets.
                             </li>
                             <li>
                               <strong>RUC (11 dígitos)</strong> – Empresa o cliente general: verás un resumen y el
-                              listado de OTs de tu empresa/sedes.
+                              listado de Tickets de tu empresa/sedes.
                             </li>
                           </ul>
                           <p className="text-gray-500">
-                            Ingresa tu documento y el N° de OT para validar. Consulta de solo lectura: puedes ver el
+                            Ingresa tu documento y el N° de Ticket para validar. Consulta de solo lectura: puedes ver el
                             informe PDF, sin editar.
                           </p>
                         </div>
@@ -356,13 +356,13 @@ const InicioPage: React.FC = () => {
                     </div>
                     )}
 
-                    {/* Botón Iniciar sesión / Consultar mis OT con sombra más pronunciada */}
+                    {/* Botón Iniciar sesión / Consultar mis Tickets con sombra más pronunciada */}
                     <button
                       type="submit"
                       disabled={loadingConsulta}
                       className="w-full bg-gradient-to-r from-[#D11D1D] to-[#9E1515] hover:from-[#9E1515] hover:to-[#D11D1D] text-white font-semibold py-2.5 px-4 rounded-lg transition-all duration-300 transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-[#D11D1D] focus:ring-offset-2 shadow-xl hover:shadow-2xl disabled:opacity-60"
                     >
-                      {modoConsulta ? (loadingConsulta ? 'Validando...' : 'Consultar mis OT') : 'Iniciar sesión'}
+                      {modoConsulta ? (loadingConsulta ? 'Validando...' : 'Consultar mis Tickets') : 'Iniciar sesión'}
                     </button>
 
                     {/* Iconos de redes sociales con sombras */}

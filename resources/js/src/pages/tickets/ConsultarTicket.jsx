@@ -268,7 +268,7 @@ const ConsultarTicket = () => {
         return config.icon;
     };
 
-    const getEstadoOTBadge = (color) => {
+    const getEstadoTicketBadge = (color) => {
         const colores = {
             rojo: 'bg-red-100 text-red-800 border-red-200',
             verde: 'bg-green-100 text-green-800 border-green-200',
@@ -591,7 +591,7 @@ const ConsultarTicket = () => {
                                     {ticket.tieneOrdenTrabajo && (
                                         <>
                                             <span className="text-gray-400">|</span>
-                                            <span className="px-3 py-1 bg-green-600 bg-opacity-30 rounded-full text-xs font-semibold text-green-300">Orden de Trabajo Creada</span>
+                                            <span className="px-3 py-1 bg-green-600 bg-opacity-30 rounded-full text-xs font-semibold text-green-300">Ticket Creado</span>
                                         </>
                                     )}
                                 </div>
@@ -761,7 +761,7 @@ const ConsultarTicket = () => {
                                     <div key={index} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
                                         <div className="flex justify-between items-start">
                                             <div>
-                                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getEstadoOTBadge(flujo.color)}`}>{flujo.estado || 'Sin estado'}</span>
+                                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${getEstadoTicketBadge(flujo.color)}`}>{flujo.estado || 'Sin estado'}</span>
                                                 <p className="text-sm text-gray-600 mt-2">{flujo.comentario || 'Sin comentario'}</p>
                                             </div>
                                             <span className="text-xs text-gray-500">{formatDate(flujo.fecha_creacion)}</span>
