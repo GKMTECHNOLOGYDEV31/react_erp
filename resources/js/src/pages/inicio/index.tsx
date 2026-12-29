@@ -119,50 +119,21 @@ const InicioPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#D11D1D] via-[#B01818] to-[#8B1212] relative">
-      {/* Sombras ambientales */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-black/20 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#D11D1D]/20 rounded-full blur-3xl"></div>
-      </div>
+    <div
+      className="min-h-screen flex flex-col relative bg-white bg-no-repeat bg-center"
+      style={{ backgroundImage: "url('/assets/images/PORTADA-WEB.webp')", backgroundSize: '100% 100%' }}
+    >
+      {/* Sombra suave sobre el fondo */}
+      <div className="absolute inset-0 bg-black/30 pointer-events-none" />
 
       {/* Header */}
       <header className="py-6 px-6 relative z-10">
-        <div className="max-w-7xl mx-auto">
-          <img
-            src="/assets/images/LOGO-PRINCIPAL-GKM.webp"
-            alt="Logo GKM Technology"
-            className="w-40 h-auto drop-shadow-2xl hover:drop-shadow-3xl transition-all duration-300"
-          />
-        </div>
+        <div className="max-w-7xl mx-auto" />
       </header>
 
       {/* Contenido principal - centrado verticalmente */}
       <div className="flex-1 flex items-center relative z-10">
-        <div className="flex-1 flex max-w-7xl mx-auto px-4">
-          {/* Lado izquierdo - Imagen del técnico */}
-          <div className="hidden lg:flex lg:w-1/2 items-center justify-center">
-            <div className="relative">
-              {/* Círculos decorativos mejorados con sombras */}
-              <div className="absolute -inset-20 bg-gradient-to-r from-white/10 to-transparent rounded-full blur-3xl"></div>
-              <div className="absolute -inset-10 bg-[#D11D1D]/20 rounded-full blur-2xl"></div>
-
-              {/* Líneas decorativas */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 border border-white/10 rounded-full"></div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border border-white/5 rounded-full"></div>
-
-              {/* Imagen del técnico */}
-              <div className="relative z-10 scale-110">
-                <img
-                  src="/assets/images/imageinicio.png"
-                  alt="Técnico GKM Technology"
-                  className="w-full max-w-2xl h-auto object-contain drop-shadow-3xl"
-                />
-              </div>
-            </div>
-          </div>
-
+        <div className="flex-1 flex max-w-7xl mx-auto px-4 justify-center lg:justify-end">
           {/* Lado derecho - Formulario */}
           <div className="w-full lg:w-1/2 flex items-center justify-center py-8">
             <div className="w-full max-w-md">
